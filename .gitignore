@@ -1,0 +1,59 @@
+# ===================================================
+# ARCHIVOS DE CONFIGURACIÓN LOCAL Y SECRETOS
+# ===================================================
+application-local.properties
+application-local.yml
+application-dev.properties
+application-dev.yml
+.env
+.env.*
+
+# ===================================================
+# MAVEN / COMPILACIÓN
+# ===================================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ===================================================
+# SPRING TOOL SUITE / ECLIPSE
+# ===================================================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# ===================================================
+# INTELLIJ IDEA
+# ===================================================
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+# ===================================================
+# NETBEANS
+# ===================================================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+# ===================================================
+# VS CODE
+# ===================================================
+.vscode/
+
+# ===================================================
+# LOGS Y ARCHIVOS DEL SISTEMA
+# ===================================================
+*.log
+.DS_Store
+Thumbs.db
