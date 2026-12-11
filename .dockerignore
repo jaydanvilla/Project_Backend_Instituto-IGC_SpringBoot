@@ -1,0 +1,35 @@
+# ===================================================
+# ARTEFACTOS DE COMPILACIÓN
+# ===================================================
+target/
+**/target/
+
+# ===================================================
+# GIT E IDEs
+# ===================================================
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.iml
+
+# ===================================================
+# CONFIGURACIÓN LOCAL CON SECRETOS
+# ===================================================
+src/main/resources/application-local.properties
+application-local.properties
+**/application-local.properties
+application-local.yml
+application-dev.properties
+application-dev.yml
+.env
+.env.*
+**/.env
+**/.env.*
+
+# ===================================================
+# OTROS
+# ===================================================
+HELP.md
+*.log
