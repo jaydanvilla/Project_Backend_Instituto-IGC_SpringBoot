@@ -26,4 +26,6 @@ public interface CursoRepository extends JpaRepository<Curso, Long> {
     @Override
     @EntityGraph(attributePaths = {"tipoCurso", "dia", "ubicacion", "horaInicio", "horaFin", "instructor", "instructor.modalidad"})
     Optional<Curso> findById(Long id);
+
+    boolean existsByInstructorId(Long instructorId);
 }

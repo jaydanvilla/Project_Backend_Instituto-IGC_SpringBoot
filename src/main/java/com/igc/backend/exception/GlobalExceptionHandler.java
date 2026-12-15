@@ -2,6 +2,7 @@ package com.igc.backend.exception;
 
 import com.igc.backend.dto.response.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -66,6 +67,18 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Datos inválidos", mensaje, request);
     }
 
+    // 400 - Validaciones declaradas con @Validated en parametros/path (ConstraintViolation)
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
+        String mensaje = ex.getConstraintViolations().stream()
+                .map(violation -> violation.getMessage() != null ? violation.getMessage() : "Dato inv?lido")
+                .collect(Collectors.joining("; "));
+        if (mensaje.isBlank()) {
+            mensaje = "Los datos enviados no cumplen las validaciones requeridas.";
+        }
+        return build(HttpStatus.BAD_REQUEST, "Datos inv?lidos", mensaje, request);
+    }
+
     // 400 - JSON mal formado, tipos de dato incorrectos o parámetros inválidos
     @ExceptionHandler({
             IllegalArgumentException.class,
@@ -113,6 +126,15 @@ public class GlobalExceptionHandler {
     }
 
     // 409 - Violación de integridad referencial (por ejemplo, borrar un curso con datos asociados)
+    // 409 - Regla de negocio: operaci?n no permitida por el estado actual del recurso
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiError> handleIllegalState(IllegalStateException ex, HttpServletRequest request) {
+        String mensaje = (ex.getMessage() != null && !ex.getMessage().isBlank())
+                ? ex.getMessage()
+                : "No se puede completar la operaci?n en el estado actual del recurso.";
+        return build(HttpStatus.CONFLICT, "Conflicto de datos", mensaje, request);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
         log.warn("Conflicto de integridad de datos en {}: {}", request.getRequestURI(),
@@ -121,6 +143,15 @@ public class GlobalExceptionHandler {
                 "No se puede completar la operación porque el registro está relacionado con otros datos.", request);
     }
 
+    // 502 - Fallo al operar con el almacenamiento de archivos (Supabase Storage)
+    @ExceptionHandler(StorageOperationException.class)
+    public ResponseEntity<ApiError> handleStorageOperation(StorageOperationException ex,
+                                                           HttpServletRequest request) {
+        log.error("Error de almacenamiento en {}: {}", request.getRequestURI(), ex.getMessage(), ex);
+        return build(HttpStatus.BAD_GATEWAY, "Error de almacenamiento",
+                ex.getMessage() != null ? ex.getMessage() : "No se pudo completar la operación con el almacenamiento de archivos.",
+                request);
+    }
     // 500 - Cualquier error no controlado. Nunca se expone el detalle técnico al cliente
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex, HttpServletRequest request) {

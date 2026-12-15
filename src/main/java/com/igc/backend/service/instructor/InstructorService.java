@@ -10,5 +10,5 @@ public interface InstructorService {
     InstructorResponse crear(InstructorRequest request);
     void eliminar(Long id);
     InstructorResponse actualizar(Long id, InstructorRequest request);
-    InstructorResponse actualizarFoto(Long id, String fotoUrl);
+    InstructorResponse actualizarFoto(Long id, byte[] bytes, String originalFilename, String contentType);
 }
